@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>College Event Registration</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:#99CDD8;--mint:#DAEBE3;--cream:#FDE8D3;--peach:#F3C3B2;--sage:#CFD6C4;--moss:#657166;--bg:#fff;--ink:#2e3830;--mute:#5d675e;--line:var(--sage);--field:#f3f6f1;--bad:#a8321f}
+@media(prefers-color-scheme:dark){:root{--bg:#232a25;--ink:#eef4ec;--mute:#bcc7bb;--field:#2f3831;--line:#4b574d;--bad:#ffab99}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:20px 14px;background:linear-gradient(180deg,var(--sage),var(--peach) 40%,var(--cream) 65%,var(--sky)) fixed;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+.card{max-width:420px;margin:auto;border-radius:36px;overflow:hidden;background:var(--sky);box-shadow:0 18px 40px #2e383040}
+header{position:relative;overflow:hidden;padding:40px 24px 64px;text-align:center;color:#24302a}
+header::before,header::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%}
+header::before{background:var(--peach);left:-80px;top:40px}
+header::after{background:var(--mint);right:-70px;bottom:-60px}
+h1,header p{position:relative;z-index:1;margin:0}
+h1{font-size:2rem;font-weight:800;line-height:1.15}
+header p{margin-top:8px}
+main{position:relative;margin-top:-32px;padding:30px 22px;border-radius:36px 36px 0 0;background:var(--bg)}
+section{display:none}section.on{display:block}
+#login{text-align:center}
+#gbtn{display:flex;justify-content:center;min-height:44px;margin:22px 0 8px}
+label{display:block;font-weight:600;font-size:.92rem;margin:16px 0 6px}
+input,select{width:100%;min-height:50px;padding:12px 18px;border:1px solid transparent;border-radius:25px;background:var(--field);color:var(--ink);font:inherit}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.drop{border:2px dashed var(--line);border-radius:24px;padding:20px;text-align:center;background:var(--field)}
+.drop input{margin-top:10px;padding:8px 0;background:none;font-size:.85rem}
+.drop span{display:block;overflow-wrap:anywhere}
+button{width:100%;min-height:54px;margin-top:22px;border:0;border-radius:27px;background:var(--moss);color:#fff;font:700 1rem Figtree,system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.link{background:none;color:var(--mute);text-decoration:underline;margin-top:8px}
+.err{color:var(--bad)}
+.who{color:var(--mute);overflow-wrap:anywhere}
+h2{margin:0;text-align:center}
+#done,#fail{text-align:center}
+.id{font-size:1.6rem;font-weight:800;background:var(--mint);color:#24302a;border-radius:24px;padding:16px}
+</style>
+</head>
+<body>
+<div class="card">
+<header><h1>Register here</h1><p>College event abstract submission</p></header>
+<main>
+<section id="login" class="on">
+  <p>Sign in with Google to register. Keep your abstract ready as a PDF, 5 MB or smaller. One registration per account.</p>
+  <div id="gbtn"></div>
+  <p class="who" id="loginMsg" role="status"></p>
+</section>
+
+<section id="form">
+  <p class="who">Signed in as <b class="email"></b></p>
+  <form id="f">
+    <label for="name">Student name</label><input id="name" required maxlength="100">
+    <label for="phone">Phone number</label><input id="phone" required inputmode="numeric" pattern="\d{10}" maxlength="10" title="Enter 10 digits">
+    <label for="college">College name</label><input id="college" required maxlength="150">
+    <label for="dept">Department</label><select id="dept" required></select>
+    <label for="topic">Topic</label><select id="topic" required disabled></select>
+    <label class="drop" id="drop">Drop your abstract PDF here, or choose a file
+      <input type="file" id="pdf" accept="application/pdf,.pdf">
+      <span class="who" id="info"></span>
+    </label>
+    <p class="err" id="err" role="alert"></p>
+    <button id="btn">Submit registration</button>
+  </form>
+  <button class="link" onclick="signOut()">Sign out</button>
+</section>
+
+<section id="done">
+  <h2 id="title"></h2>
+  <p id="msg"></p>
+  <p class="id" id="regId"></p>
+  <p class="who">Account: <span class="email"></span></p>
+  <button class="link" onclick="signOut()">Sign out</button>
+</section>
+
+<section id="fail">
+  <h2>Couldn’t continue</h2>
+  <p class="err" id="failMsg"></p>
+  <button onclick="location.reload()">Try again</button>
+</section>
+</main>
+</div>
+
+<script>
+// ===== CONFIG: fill these two =====
+const CLIENT_ID = '164529021424-dtqjlh20pot98odggahgtu3n3odfpmii.apps.googleusercontent.com';
+const API_URL = 'PASTE_APPS_SCRIPT_WEB_APP_URL';
+
+const $ = id => document.getElementById(id);
+let token, topics, file;
+
+function show(id){ document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0,0); }
+async function api(data){
+  const res = await fetch(API_URL, {method:'POST', body:JSON.stringify({...data, token})});
+  return res.json();
+}
+function setEmail(e){ document.querySelectorAll('.email').forEach(x => x.textContent = e); }
+function options(sel, list, hint){
+  sel.replaceChildren(new Option(hint, ''), ...list.map(v => new Option(v, v)));
+}
+function finished(r){
+  const dup = r.status === 'duplicate';
+  setEmail(r.email);
+  $('title').textContent = dup ? 'Already submitted' : '✅ Registration successful';
+  $('msg').textContent = dup ? 'This Google account has already registered. You can’t submit again.' : 'Your details and abstract have been received. Note your registration ID:';
+  $('regId').textContent = r.id;
+  show('done');
+}
+function failed(msg){ $('failMsg').textContent = msg || 'Check your internet connection and try again.'; show('fail'); }
+
+async function onLogin(res){
+  token = res.credential;
+  $('loginMsg').textContent = 'Checking your registration…';
+  try {
+    const r = await api({action:'status'});
+    if (r.status === 'duplicate') return finished(r);
+    if (r.status !== 'new') return failed(r.message);
+    topics = r.topics; setEmail(r.email);
+    options($('dept'), Object.keys(topics), 'Select department');
+    options($('topic'), [], 'Select a department first');
+    show('form');
+  } catch { failed(); }
+}
+
+window.onload = () => {
+  if (!window.google) return failed('Google sign-in didn’t load. Check your connection.');
+  google.accounts.id.initialize({client_id:CLIENT_ID, callback:onLogin});
+  google.accounts.id.renderButton($('gbtn'), {theme:'outline', size:'large', shape:'pill', text:'signin_with', width:Math.min(300, innerWidth-80)});
+};
+function signOut(){ google.accounts.id.disableAutoSelect(); location.reload(); }
+
+$('dept').onchange = () => {
+  const d = $('dept').value;
+  options($('topic'), topics[d] || [], d ? 'Select topic' : 'Select a department first');
+  $('topic').disabled = !d;
+};
+
+function pick(f){
+  file = null; $('err').textContent = ''; $('info').textContent = '';
+  if (!f) return;
+  if (!/\.pdf$/i.test(f.name) || f.type !== 'application/pdf') return $('err').textContent = 'Choose a PDF file.';
+  if (f.size > 5*1024*1024) return $('err').textContent = 'The PDF must be 5 MB or smaller.';
+  file = f;
+  $('info').textContent = `${f.name} (${(f.size/1048576).toFixed(2)} MB)`;
+}
+$('pdf').onchange = e => pick(e.target.files[0]);
+$('drop').ondragover = e => e.preventDefault();
+$('drop').ondrop = e => { e.preventDefault(); $('pdf').value = ''; pick(e.dataTransfer.files[0]); };
+
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  if (!file) return $('err').textContent = 'Attach your abstract PDF.';
+  const btn = $('btn'); btn.disabled = true; btn.textContent = 'Submitting…'; $('err').textContent = '';
+  try {
+    const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(file); });
+    const r = await api({action:'submit', name:$('name').value, phone:$('phone').value, college:$('college').value,
+      dept:$('dept').value, topic:$('topic').value, fileName:file.name, mime:file.type, file:data});
+    if (r.status === 'success' || r.status === 'duplicate') return finished(r);
+    $('err').textContent = r.message;
+  } catch { $('err').textContent = 'Couldn’t confirm your submission. Press submit again; you won’t be registered twice.'; }
+  btn.disabled = false; btn.textContent = 'Submit registration';
+};
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</body>
+</html>
