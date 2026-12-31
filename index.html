@@ -41,11 +41,81 @@ h2{margin:0;text-align:center}
 .payment img{display:block;width:min(100%,270px);height:auto;margin:12px auto;border-radius:12px;background:#fff}
 .payment .upi{font-weight:800;overflow-wrap:anywhere}
 .hint{font-size:.86rem;color:var(--mute);margin:6px 0}
+
+.notice-box {
+  background: linear-gradient(135deg, #f5eaff, #e8d7ff);
+  border: 2px solid #c9a5f5;
+  border-left: 6px solid #914de0;
+  border-radius: 18px;
+  padding: 20px;
+  margin: 20px 0;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(125, 70, 190, 0.12);
+  font-family: inherit;
+}
+
+.notice-title {
+  color: #7435b5;
+  font-size: 23px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+.notice-box p {
+  color: #393044;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 600;
+  margin: 8px 0 15px;
+}
+
+.notice-date {
+  display: inline-block;
+  background: #ffe28a;
+  color: #75430c;
+  padding: 9px 22px;
+  border-radius: 30px;
+  font-size: 19px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #e9c45d;
+}
+
+@media (max-width: 480px) {
+  .notice-box {
+    padding: 16px 12px;
+  }
+
+  .notice-title {
+    font-size: 20px;
+  }
+
+  .notice-box p {
+    font-size: 14px;
+  }
+
+  .notice-date {
+    font-size: 17px;
+  }
+}
+
 </style>
 </head>
 <body>
 <div class="card">
 <header><h1>Register here</h1><p>College event abstract submission</p></header>
+  
+<div class="notice-box">
+  <div class="notice-title">📢 NOTICE</div>
+
+  <p>
+    Final date for submission of abstract
+    and registration is on
+  </p>
+
+  <div class="notice-date">9 JANUARY 2027</div>
+</div>
+
 <main>
 <section id="login" class="on">
   <p>Sign in with Google to register. Keep your abstract ready as a PDF, 5 MB or smaller. One registration per account.</p>
