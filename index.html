@@ -147,8 +147,7 @@ h2{margin:0;text-align:center}
       <span class="who" id="info"></span>
     </label>
 
-    <div id="paymentSection">
-    <div class="payment">
+    <div id="paymentSection">\n    <div class="payment">
       <h2>Registration Fee</h2>
       <p class="fee">₹200</p>
       <p class="hint">Scan this official SBI UPI QR code to pay.</p>
@@ -165,8 +164,7 @@ h2{margin:0;text-align:center}
       <input type="file" id="paymentScreenshot" accept="image/png,image/jpeg,image/webp" required>
       <span class="who" id="paymentInfo"></span>
     </label>
-    <p class="hint">Accepted: PNG, JPG or WEBP. Maximum 5 MB.</p>
-    </div>
+    <p class="hint">Accepted: PNG, JPG or WEBP. Maximum 5 MB.</p>\n    </div>
 
     <p class="err" id="err" role="alert"></p>
     <button id="btn">Submit registration</button>
@@ -196,8 +194,7 @@ const CLIENT_ID = '164529021424-dtqjlh20pot98odggahgtu3n3odfpmii.apps.googleuser
 const API_URL = 'https://script.google.com/macros/s/AKfycbx0zo0atNM45VNQkxpfXB2EtANBMXPJv429uiPqz-AxfoDXq3e7eCIsZvbxg8pQAnnY/exec';
 
 const $ = id => document.getElementById(id);
-let token, topics, file, paymentScreenshot;
-const MEI_COLLEGE = "MEI Polytechnic, Rajajinagar";
+let token, topics, file, paymentScreenshot;\nconst MEI_COLLEGE = "MEI Polytechnic, Rajajinagar";
 
 function show(id){ document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0,0); }
 async function api(data){
@@ -232,19 +229,11 @@ async function onLogin(res){
   } catch { failed(); }
 }
 
-function initializeGoogleSignIn(){
-  if (!window.google || !google.accounts || !google.accounts.id) {
-    return failed('Google sign-in could not load. Check your connection and try again.');
-  }
+window.onload = () => {
+  if (!window.google) return failed('Google sign-in didn’t load. Check your connection.');
   google.accounts.id.initialize({client_id:CLIENT_ID, callback:onLogin});
-  google.accounts.id.renderButton($('gbtn'), {
-    theme:'outline',
-    size:'large',
-    shape:'pill',
-    text:'signin_with',
-    width:Math.min(300, innerWidth-80)
-  });
-}
+  google.accounts.id.renderButton($('gbtn'), {theme:'outline', size:'large', shape:'pill', text:'signin_with', width:Math.min(300, innerWidth-80)});
+};
 function signOut(){ google.accounts.id.disableAutoSelect(); location.reload(); }
 
 $('collegeType').onchange = () => {
@@ -309,9 +298,8 @@ function readBase64(f){
 $('f').onsubmit = async e => {
   e.preventDefault();
   if (!file) return $('err').textContent = 'Attach your abstract PDF.';
-  const isMei = $('collegeType').value === 'mei';
-  if (!isMei && !$('transactionId').value.trim()) return $('err').textContent = 'Enter your payment transaction ID / UTR.';
-  if (!isMei && !paymentScreenshot) return $('err').textContent = 'Attach your payment screenshot.';
+  if (!$('transactionId').value.trim()) return $('err').textContent = 'Enter your payment transaction ID / UTR.';
+  if (!paymentScreenshot) return $('err').textContent = 'Attach your payment screenshot.';
   const btn = $('btn'); btn.disabled = true; btn.textContent = 'Submitting…'; $('err').textContent = '';
   try {
     const pdfData = await readBase64(file);
@@ -320,16 +308,15 @@ $('f').onsubmit = async e => {
       action:'submit',
       name:$('name').value,
       phone:$('phone').value,
-      collegeType:$('collegeType').value,
-      college:$('college').value,
+      collegeType:$('collegeType').value,\n      college:$('college').value,
       dept:$('dept').value,
       topic:$('topic').value,
       fileName:file.name,
       mime:file.type,
       file:pdfData,
       transactionId:$('transactionId').value.trim(),
-      paymentFileName:paymentScreenshot?.name || '',
-      paymentMime:paymentScreenshot?.type || '',
+      paymentFileName:paymentScreenshot.name,
+      paymentMime:paymentScreenshot.type,
       paymentFile:paymentData
     });
     if (r.status === 'success' || r.status === 'duplicate') return finished(r);
@@ -340,6 +327,6 @@ $('f').onsubmit = async e => {
   btn.disabled = false; btn.textContent = 'Submit registration';
 };
 </script>
-<script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleSignIn()" onerror="failed('Google sign-in script failed to load. Check your internet connection.')"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </body>
 </html>
